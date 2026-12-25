@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PacketScope</title>
+<style>
+body{margin:0;padding:16px;background:#0f1720;color:#e6edf3;font:14px system-ui,sans-serif}
+h1{font-size:20px}h2{font-size:14px;color:#8fa3b8;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:12px}
+.card{background:#182330;border-radius:8px;padding:12px;overflow-x:auto}
+.big{font-size:28px;font-weight:600}
+.bar{height:8px;background:#3b9eff;border-radius:4px;margin:2px 0 8px}
+input,a.btn{background:#182330;color:#e6edf3;border:1px solid #33465c;border-radius:6px;padding:8px;text-decoration:none}
+input{width:min(320px,100%)}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:4px 8px;border-bottom:1px solid #243447;white-space:nowrap}
+.alert{color:#ff8a80}
+</style>
+</head>
+<body>
+<h1>PacketScope <small id="status"></small></h1>
+<div class="grid">
+  <div class="card"><h2>Packets</h2><div class="big" id="total">0</div></div>
+  <div class="card"><h2>Data (KB)</h2><div class="big" id="bytes">0</div></div>
+  <div class="card"><h2>Alerts</h2><div id="alerts">None</div></div>
+</div>
+<div class="grid">
+  <div class="card"><h2>Protocols</h2><div id="protocols"></div></div>
+  <div class="card"><h2>Top sources</h2><div id="talkers"></div></div>
+</div>
+<div class="card">
+  <p><input id="filter" placeholder="Filter: dns, 443, 192.168..."> <a class="btn" href="/export.pcap">Download .pcap</a></p>
+  <table>
+    <thead><tr><th>#</th><th>Time</th><th>Source</th><th>Destination</th><th>Protocol</th><th>Length</th><th>Info</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+// textContent only: packet data is untrusted and must never be treated as HTML.
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+function bars(id, pairs) {
+  const max = Math.max(1, ...pairs.map(p => p[1]));
+  $(id).replaceChildren(...pairs.flatMap(([name, n]) => {
+    const bar = el("div", undefined, "bar");
+    bar.style.width = (100 * n / max) + "%";
+    return [el("div", name + " (" + n + ")"), bar];
+  }));
+}
+const addr = (ip, port) => port === null ? ip : ip + ":" + port;
+async function refresh() {
+  try {
+    const res = await fetch("/api/data?filter=" + encodeURIComponent($("filter").value));
+    const d = await res.json();
+    $("status").textContent = "● live";
+    $("total").textContent = d.total;
+    $("bytes").textContent = (d.bytes / 1024).toFixed(1);
+    if (d.alerts.length) $("alerts").replaceChildren(...d.alerts.slice(0, 5).map(a => el("div", a.message, "alert")));
+    bars("protocols", Object.entries(d.protocols).sort((a, b) => b[1] - a[1]));
+    bars("talkers", d.talkers);
+    $("rows").replaceChildren(...d.packets.map(p => {
+      const tr = el("tr");
+      [p.id, new Date(p.time * 1000).toLocaleTimeString(), addr(p.src, p.sport),
+       addr(p.dst, p.dport), p.protocol, p.length, p.info].forEach(v => tr.append(el("td", v)));
+      return tr;
+    }));
+  } catch (e) {
+    $("status").textContent = "● stopped";
+  }
+  setTimeout(refresh, 1000);
+}
+refresh();
+</script>
+</body>
+</html>
