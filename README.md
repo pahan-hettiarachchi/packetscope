@@ -18,12 +18,10 @@ A small Wireshark-style packet analyser with a live web dashboard, written in Py
 
 ## Screenshots
 
-### Testing a DNS lookup of example.com
-![nslookup command](screenshots/nslookup-test.png)
-![PacketScope capturing the lookup](screenshots/live-capture-with-profile.png)
-
-### Automated tests passing
-![All 8 tests passing](screenshots/tests-passing.png)
+| | |
+| --- | --- |
+| ![Screenshot 1](screenshots/Screenshot%202026-12-25%20173517.png) | ![Screenshot 2](screenshots/Screenshot%202026-12-25%20174831.png) |
+| ![PacketScope capturing the lookup](screenshots/live-capture-with-profile.png) | ![Terminal running](screenshots/terminal-running.png) |
 
 ## Setup (Windows)
 1. Install [Python](https://www.python.org/downloads/) 3.9 or newer. Tick **Add python.exe to PATH**.
@@ -31,7 +29,7 @@ A small Wireshark-style packet analyser with a live web dashboard, written in Py
 3. Install [Git](https://git-scm.com/download/win), open Command Prompt and download the project:
 
 ```bat
-git clone https://github.com/pahan-hettiarachchi/packetscope.git
+git clone [https://github.com/pahan-hettiarachchi/packetscope.git](https://github.com/pahan-hettiarachchi/packetscope.git)
 cd packetscope
 ```
 
@@ -104,3 +102,4 @@ Capture only on networks and devices you own or have permission to monitor. Capt
 
 ## License
 MIT. See [LICENSE](LICENSE).
+````[cite: 15]
